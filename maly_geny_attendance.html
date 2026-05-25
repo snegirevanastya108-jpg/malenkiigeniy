@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Маленький Гений — Монтессори Центр</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sun: #FFB830;
+    --sky: #4BBDFA;
+    --grass: #5DC778;
+    --coral: #FF6B6B;
+    --lavender: #9B8FE8;
+    --mint: #52C7A8;
+    --peach: #FFAA80;
+    --bg: #F7F3ED;
+    --card: #FFFFFF;
+    --text: #2D3436;
+    --muted: #7F8C8D;
+    --border: #E8E0D5;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── TOP BAR ─────────────────────────────────────────────── */
+  .topbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(102,126,234,0.4);
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Comfortaa', cursive;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .topbar-logo .emoji { font-size: 28px; }
+  .topbar-nav { display: flex; gap: 4px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.28); }
+  .nav-btn.active { background: #fff; color: #667eea; }
+  .director-btn {
+    background: rgba(255,183,48,0.3);
+    border: 2px solid var(--sun);
+    color: #FFE08A;
+  }
+  .director-btn.active { background: var(--sun); color: #2D3436; }
+
+  /* ─── LAYOUT ───────────────────────────────────────────────── */
+  .page { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ─── CARDS ────────────────────────────────────────────────── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── ATTENDANCE TABLE ─────────────────────────────────────── */
+  .att-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .att-controls select, .att-controls input[type=month] {
+    padding: 10px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .att-controls select:focus, .att-controls input[type=month]:focus {
+    border-color: #667eea;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary { background: linear-gradient(135deg,#667eea,#764ba2); color:#fff; }
+  .btn-primary:hover { opacity:.88; transform:translateY(-1px); }
+  .btn-success { background: var(--grass); color:#fff; }
+  .btn-danger { background: var(--coral); color:#fff; }
+  .btn-warning { background: var(--sun); color:#2D3436; }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+
+  .att-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+  table.att-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+    min-width: 700px;
+  }
+  .att-table th {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: #fff;
+    padding: 10px 8px;
+    text-align: center;
+    font-weight: 800;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  .att-table th.name-col { text-align: left; padding-left: 16px; min-width: 160px; position: sticky; left: 0; z-index: 2; }
+  .att-table td { padding: 7px 6px; text-align: center; border-bottom: 1px solid var(--border); }
+  .att-table td.name-cell {
+    text-align: left;
+    padding-left: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+    background: #fff;
+    z-index: 1;
+    border-right: 2px solid var(--border);
+  }
+  .att-table tr:hover td { background: #F0EEFF !important; }
+  .att-table tr:hover td.name-cell { background: #F0EEFF !important; }
+
+  /* Day header colours */
+  .day-col.weekend { background: rgba(255,107,107,0.15) !important; color: var(--coral) !important; }
+  .day-col.holiday { background: rgba(255,184,48,0.2) !important; color: #B8860B !important; }
+  .day-col.today   { background: rgba(102,126,234,0.25) !important; color: #3a3aff !important; font-weight: 900 !important; }
+
+  /* Attendance cell */
+  .att-cell {
+    width: 32px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    transition: transform .15s, box-shadow .15s;
+    user-select: none;
+  }
+  .att-cell:hover { transform: scale(1.25); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .att-cell.present { background: #D4EDDA; }
+  .att-cell.absent  { background: #F8D7DA; }
+  .att-cell.sick    { background: #FFF3CD; }
+  .att-cell.vacation{ background: #CCE5FF; }
+  .att-cell.holiday-cell { background: #FFE9B0; cursor: default; }
+  .att-cell.weekend-cell { background: #FFE0E0; cursor: default; }
+
+  /* Summary cols */
+  td.summary { font-weight: 800; font-size: 13px; }
+  td.sum-present { color: #1B7A34; }
+  td.sum-absent  { color: #C0392B; }
+  td.sum-percent { color: #7B5EA7; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    align-items: center;
+  }
+  .legend-item { display:flex; align-items:center; gap:6px; }
+  .legend-dot {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ─── SCHEDULE ─────────────────────────────────────────────── */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .schedule-day {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .schedule-day-header {
+    padding: 12px 16px;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+  }
+  .schedule-day-body { padding: 12px; }
+  .schedule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: var(--bg);
+    font-size: 13px;
+  }
+  .schedule-item:last-child { margin-bottom: 0; }
+  .schedule-time { font-weight: 800; color: var(--muted); white-space: nowrap; min-width: 48px; }
+  .schedule-subj { font-weight: 700; }
+  .schedule-group { font-size: 11px; color: var(--muted); }
+
+  /* ─── DAILY ROUTINE ────────────────────────────────────────── */
+  .routine-list { list-style: none; position: relative; }
+  .routine-list::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #667eea, #764ba2);
+    border-radius: 2px;
+  }
+  .routine-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 16px 12px 0;
+    position: relative;
+  }
+  .routine-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    flex-shrink: 0;
+    margin-left: 19px;
+    margin-top: 2px;
+    box-shadow: 0 0 0 4px rgba(102,126,234,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: #fff;
+    z-index: 1;
+  }
+  .routine-time { font-weight: 800; font-size: 14px; min-width: 90px; color: #667eea; }
+  .routine-text { font-size: 14px; font-weight: 600; }
+  .routine-emoji { font-size: 16px; }
+
+  /* ─── GROUPS MANAGER ────────────────────────────────────────── */
+  .groups-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .group-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    flex: 1;
+    min-width: 240px;
+  }
+  .group-card-title {
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .child-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border-radius: 50px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 4px;
+  }
+  .child-tag .rm { cursor:pointer; color:var(--coral); font-weight:900; padding:0 2px; }
+  .child-tag .rm:hover { opacity:.7; }
+  .add-child-form { display:flex; gap:8px; margin-top:12px; }
+  .add-child-form input {
+    flex:1; padding:8px 12px;
+    border:2px solid var(--border);
+    border-radius: 8px;
+    font-family:'Nunito',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    outline:none;
+    transition: border-color .2s;
+  }
+  .add-child-form input:focus { border-color:#667eea; }
+
+  /* ─── DIRECTOR ─────────────────────────────────────────────── */
+  .pin-overlay {
+    position: fixed; inset: 0;
+    background: rgba(30,20,60,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(6px);
+  }
+  .pin-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 36px 40px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    width: 320px;
+  }
+  .pin-box h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+  .pin-box p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+  .pin-dots { display:flex; gap:12px; justify-content:center; margin-bottom:24px; }
+  .pin-dot {
+    width:16px; height:16px;
+    border-radius:50%;
+    border: 3px solid var(--border);
+    transition: background .2s, border-color .2s;
+  }
+  .pin-dot.filled { background: #667eea; border-color:#667eea; }
+  .pin-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .pin-key {
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 800;
+    background: #F7F3ED;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .pin-key:hover { background: #667eea; color:#fff; border-color:#667eea; }
+  .pin-key.del { color: var(--coral); }
+  .pin-key.ok  { background: var(--grass); color:#fff; border-color:var(--grass); }
+  .pin-error { color: var(--coral); font-weight:700; font-size:13px; margin-top:10px; min-height:18px; }
+
+  /* Director stats */
+  .stats-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; margin-bottom:20px; }
+  .stat-card {
+    border-radius: var(--radius);
+    padding: 20px;
+    color: #fff;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .stat-val { font-size: 32px; font-weight: 900; }
+  .stat-card .stat-label { font-size: 13px; opacity: .85; font-weight: 600; }
+
+  /* Payment table */
+  .pay-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .pay-table th {
+    background: var(--bg);
+    padding: 10px 12px;
+    text-align:left;
+    font-weight:800;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+  }
+  .pay-table td { padding:10px 12px; border-bottom:1px solid var(--border); }
+  .pay-table tr:hover td { background:#F7F3FF; }
+  .pay-badge {
+    display:inline-block; padding:3px 10px;
+    border-radius:50px;
+    font-size:12px;
+    font-weight:800;
+  }
+  .pay-badge.paid { background:#D4EDDA; color:#155724; }
+  .pay-badge.partial { background:#FFF3CD; color:#856404; }
+  .pay-badge.unpaid { background:#F8D7DA; color:#721c24; }
+
+  /* ─── MISC ─────────────────────────────────────────────────── */
+  .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .tab {
+    padding:8px 20px;
+    border:2px solid var(--border);
+    border-radius:50px;
+    background:#fff;
+    font-family:'Nunito',sans-serif;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .2s;
+    color: var(--text);
+  }
+  .tab:hover { border-color:#667eea; color:#667eea; }
+  .tab.active { background: linear-gradient(135deg,#667eea,#764ba2); color:#fff; border-color:transparent; }
+
+  .empty-state {
+    text-align:center;
+    padding:40px;
+    color: var(--muted);
+    font-size:15px;
+    font-weight:600;
+  }
+  .empty-state .big { font-size:48px; display:block; margin-bottom:8px; }
+
+  input[type=number].price-inp {
+    width:100px;
+    padding:6px 10px;
+    border:2px solid var(--border);
+    border-radius:8px;
+    font-family:'Nunito',sans-serif;
+    font-size:14px;
+    font-weight:700;
+  }
+
+  @media(max-width:640px){
+    .topbar { height:auto; flex-wrap:wrap; padding:10px; gap:8px; }
+    .topbar-nav { gap:4px; }
+    .nav-btn { padding:6px 10px; font-size:12px; }
+    .page { padding:12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  TOP BAR                                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <span class="emoji">🌟</span>
+    <div>
+      <div>Маленький Гений</div>
+      <div style="font-size:11px;opacity:.7;font-family:'Nunito',sans-serif;font-weight:600">Монтессори Центр</div>
+    </div>
+  </div>
+  <nav class="topbar-nav">
+    <button class="nav-btn active" onclick="showPage('attendance')">📋 Посещаемость</button>
+    <button class="nav-btn" onclick="showPage('schedule')">📅 Расписание</button>
+    <button class="nav-btn" onclick="showPage('routine')">⏰ Распорядок</button>
+    <button class="nav-btn" onclick="showPage('groups')">👥 Группы</button>
+    <button class="nav-btn director-btn" onclick="openDirector()">🔑 Директор</button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PIN OVERLAY                                                 -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="pin-overlay" id="pinOverlay" style="display:none">
+  <div class="pin-box">
+    <div style="font-size:40px;margin-bottom:8px">🔐</div>
+    <h2>Доступ директора</h2>
+    <p>Введите PIN-код для входа</p>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key del" onclick="pinDel()">⌫</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key ok" onclick="pinConfirm()">✓</button>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+    <button class="btn btn-sm" style="margin-top:14px;background:var(--border);color:var(--muted)" onclick="closePinOverlay()">Отмена</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PAGE: ATTENDANCE                                            -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-attendance">
+  <div class="card">
+    <div class="card-title">📋 Журнал посещаемости</div>
+    <div class="att-controls">
+      <select id="selGroup" onchange="renderAttTable()">
+        <!-- filled by JS -->
+      </select>
+      <input type="month" id="selMonth" onchange="renderAttTable()">
+      <button class="btn btn-primary btn-sm" onclick="exportCSV()">⬇ Экспорт CSV</button>
+    </div>
+    <div class="att-wrap" id="attWrap"><!-- table injected --></div>
+    <div class="legend" style="margin-top:14px">
+      <div class="legend-item"><div class="legend-dot" style="background:#D4EDDA">✅</div> Присутствует</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F8D7DA">❌</div> Отсутствует</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFF3CD">🤒</div> Болен</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#CCE5FF">🏖</div> Отпуск</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFE0E0">🔴</div> Выходной</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFE9B0">🎉</div> Праздник</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Кликайте по ячейке для смены статуса: ✅ → ❌ → 🤒 → 🏖 → ✅</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PAGE: SCHEDULE                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-schedule">
+  <div class="card">
+    <div class="card-title">📅 Расписание дополнительных занятий</div>
+    <div id="schedGrid" class="schedule-grid"><!-- injected --></div>
+    <div style="margin-top:20px">
+      <div class="card-title" style="font-size:15px">➕ Добавить занятие</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">День</label>
+          <select id="addDay" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;outline:none">
+            <option>Понедельник</option><option>Вторник</option><option>Среда</option>
+            <option>Четверг</option><option>Пятница</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Время</label>
+          <input type="time" id="addTime" value="14:00" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Предмет</label>
+          <input type="text" id="addSubject" placeholder="Рисование" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;width:180px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Группа</label>
+          <select id="addSchedGroup" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;outline:none"></select>
+        </div>
+        <button class="btn btn-primary" onclick="addScheduleItem()">Добавить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PAGE: ROUTINE                                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-routine">
+  <div class="card">
+    <div class="card-title">⏰ Распорядок дня</div>
+    <ul class="routine-list" id="routineList"><!-- injected --></ul>
+    <div style="margin-top:24px">
+      <div class="card-title" style="font-size:15px">➕ Добавить пункт</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Время</label>
+          <input type="time" id="rtTime" value="09:00" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Эмоджи</label>
+          <input type="text" id="rtEmoji" value="📚" maxlength="2" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:18px;width:60px;outline:none;text-align:center">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Описание</label>
+          <input type="text" id="rtText" placeholder="Занятия Монтессори" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;width:260px;outline:none">
+        </div>
+        <button class="btn btn-primary" onclick="addRoutineItem()">Добавить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PAGE: GROUPS                                                -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-groups">
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span>👥 Управление группами</span>
+      <button class="btn btn-primary btn-sm" onclick="addGroupPrompt()">➕ Новая группа</button>
+    </div>
+    <div class="groups-row" id="groupsRow"><!-- injected --></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PAGE: DIRECTOR                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-director">
+  <div class="stats-row" id="dirStats"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="dirTab('payment', this)">💰 Расчёт оплаты</button>
+    <button class="tab" onclick="dirTab('report', this)">📊 Итоговый отчёт</button>
+    <button class="tab" onclick="dirTab('settings', this)">⚙️ Настройки</button>
+  </div>
+
+  <!-- Payment tab -->
+  <div id="dirTab-payment" class="card">
+    <div class="card-title">💰 Расчёт оплаты за месяц</div>
+    <div class="att-controls" style="margin-bottom:16px">
+      <select id="payGroup" onchange="renderPayTable()"><!-- groups --></select>
+      <input type="month" id="payMonth" onchange="renderPayTable()">
+      <span style="font-size:14px;font-weight:700">Стоимость дня:</span>
+      <input type="number" class="price-inp" id="dayPrice" value="600" min="0" oninput="renderPayTable()">
+      <span style="font-size:14px;font-weight:700">₽</span>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+      Считаются только присутственные дни (✅). Дни болезни (🤒), отпуска (🏖), пропуска (❌), праздники и выходные — <b>не считаются</b>.
+    </p>
+    <div style="overflow-x:auto">
+      <table class="pay-table" id="payTable">
+        <thead>
+          <tr>
+            <th>Ребёнок</th>
+            <th>Дней присут.</th>
+            <th>Дней пропущено</th>
+            <th>% посещ.</th>
+            <th>Сумма (₽)</th>
+          </tr>
+        </thead>
+        <tbody id="payTableBody"></tbody>
+        <tfoot id="payTableFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Report tab -->
+  <div id="dirTab-report" class="card" style="display:none">
+    <div class="card-title">📊 Итоговый отчёт по посещаемости</div>
+    <div class="att-controls" style="margin-bottom:16px">
+      <input type="month" id="repMonth" onchange="renderReport()">
+    </div>
+    <div id="reportContent"></div>
+  </div>
+
+  <!-- Settings tab -->
+  <div id="dirTab-settings" class="card" style="display:none">
+    <div class="card-title">⚙️ Настройки</div>
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:400px">
+      <div>
+        <label style="font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px">Изменить PIN директора</label>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="newPin" placeholder="Новый PIN (4 цифры)" maxlength="4" style="padding:9px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;width:200px;outline:none">
+          <button class="btn btn-primary btn-sm" onclick="savePin()">Сохранить</button>
+        </div>
+        <div id="pinSaveMsg" style="font-size:12px;margin-top:6px;min-height:16px"></div>
+      </div>
+      <div>
+        <label style="font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px">Стоимость одного дня по умолчанию (₽)</label>
+        <input type="number" id="defaultPrice" value="600" min="0" style="padding:9px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;width:140px;outline:none">
+      </div>
+      <div>
+        <label style="font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px">Праздники (дополнительные, формат ДД.ММ через запятую)</label>
+        <input type="text" id="extraHolidays" placeholder="09.01, 23.02, 08.03 ..." style="padding:9px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;width:100%;outline:none">
+        <p style="font-size:11px;color:var(--muted);margin-top:4px">Государственные праздники РФ уже встроены</p>
+      </div>
+      <button class="btn btn-success" onclick="saveSettings()" style="width:fit-content">✓ Сохранить настройки</button>
+      <div id="settingsMsg" style="font-size:12px;min-height:16px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  JAVASCRIPT                                                  -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<script>
+/* ─── STATE ────────────────────────────────────────────────── */
+let state = {
+  pin: '1234',
+  groups: [
+    {
+      id: 'g1', name: '🌱 Ромашки', color: '#5DC778',
+      children: ['Анна Смирнова','Иван Петров','Маша Кузнецова','Дима Новиков','Соня Иванова','Артём Попов']
+    },
+    {
+      id: 'g2', name: '🌻 Подсолнухи', color: '#FFB830',
+      children: ['Катя Сидорова','Лёша Козлов','Вика Морозова','Миша Воробьёв','Настя Федорова']
+    },
+    {
+      id: 'g3', name: '🦋 Бабочки', color: '#9B8FE8',
+      children: ['Саша Матвеев','Полина Зайцева','Гриша Орлов','Лера Соколова','Тёма Белов','Оля Михайлова','Кирилл Жуков']
+    }
+  ],
+  schedule: [
+    {day:'Понедельник',time:'14:30',subject:'🎨 Рисование',group:'g1'},
+    {day:'Понедельник',time:'15:30',subject:'🎵 Музыка',group:'g2'},
+    {day:'Вторник',time:'14:00',subject:'🧩 Логика',group:'g3'},
+    {day:'Вторник',time:'15:00',subject:'🏃 Физкультура',group:'g1'},
+    {day:'Среда',time:'14:30',subject:'🌍 Английский',group:'g2'},
+    {day:'Среда',time:'15:30',subject:'🎨 Рисование',group:'g3'},
+    {day:'Четверг',time:'14:00',subject:'🎵 Музыка',group:'g1'},
+    {day:'Четверг',time:'15:00',subject:'🧩 Логика',group:'g2'},
+    {day:'Пятница',time:'14:30',subject:'🏃 Физкультура',group:'g3'},
+    {day:'Пятница',time:'15:30',subject:'🌍 Английский',group:'g1'},
+  ],
+  routine: [
+    {time:'07:30',emoji:'🌅',text:'Приём детей, свободная игра'},
+    {time:'08:00',emoji:'🍳',text:'Завтрак'},
+    {time:'08:30',emoji:'🎓',text:'Утренний круг, приветствие'},
+    {time:'09:00',emoji:'🌿',text:'Занятия Монтессори (зоны работы)'},
+    {time:'10:30',emoji:'☕',text:'Второй завтрак'},
+    {time:'10:45',emoji:'🏃',text:'Прогулка на улице'},
+    {time:'12:00',emoji:'🍽',text:'Обед'},
+    {time:'12:30',emoji:'😴',text:'Дневной сон / тихий час'},
+    {time:'14:30',emoji:'🍊',text:'Полдник'},
+    {time:'15:00',emoji:'📚',text:'Дополнительные занятия'},
+    {time:'16:00',emoji:'🎮',text:'Свободная игровая деятельность'},
+    {time:'17:00',emoji:'🌙',text:'Подготовка к уходу, прощальный круг'},
+    {time:'17:30',emoji:'👋',text:'Уход детей домой'},
+  ],
+  attendance: {}, // key: "groupId|YYYY-MM-DD|childIndex" → status
+  dayPrice: 600,
+  extraHolidays: ''
+};
+
+// Russian public holidays DD.MM
+const RU_HOLIDAYS = [
+  '01.01','02.01','03.01','04.01','05.01','06.01','07.01','08.01', // New Year
+  '23.02', '08.03', '01.05', '09.05', '12.06', '04.11'
+];
+
+/* ─── HELPERS ───────────────────────────────────────────────── */
+function saveState(){ try{ localStorage.setItem('mg_state', JSON.stringify(state)); }catch(e){} }
+function loadState(){
+  try{
+    const s = localStorage.getItem('mg_state');
+    if(s) state = Object.assign({}, state, JSON.parse(s));
+  }catch(e){}
+}
+function isWeekend(d){ return d.getDay()===0||d.getDay()===6; }
+function isHoliday(d){
+  const dd = String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+  const extras = (state.extraHolidays||'').split(',').map(s=>s.trim());
+  return RU_HOLIDAYS.includes(dd)||extras.includes(dd);
+}
+function daysInMonth(yr,mo){ return new Date(yr,mo,0).getDate(); }
+function attKey(gid,y,m,day,ci){ return `${gid}|${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}|${ci}`; }
+
+const STATUSES = ['','present','absent','sick','vacation'];
+const STATUS_ICONS = {''  : '·', present:'✅', absent:'❌', sick:'🤒', vacation:'🏖'};
+
+/* ─── NAVIGATION ────────────────────────────────────────────── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{ if(b.textContent.includes(id==='attendance'?'Посещ':id==='schedule'?'Расписание':id==='routine'?'Распорядок':id==='groups'?'Группы':'Директор')) b.classList.add('active'); });
+  if(id==='attendance') renderAttTable();
+  if(id==='schedule')   renderSchedule();
+  if(id==='routine')    renderRoutine();
+  if(id==='groups')     renderGroups();
+  if(id==='director')   renderDirector();
+}
+
+/* ─── ATTENDANCE ────────────────────────────────────────────── */
+function initMonthPicker(){
+  const now = new Date();
+  const val = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('selMonth').value = val;
+  if(document.getElementById('payMonth')) document.getElementById('payMonth').value = val;
+  if(document.getElementById('repMonth')) document.getElementById('repMonth').value = val;
+}
+function populateGroupSelects(){
+  ['selGroup','payGroup','addSchedGroup'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = state.groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
+  });
+}
+
+function renderAttTable(){
+  const gid = document.getElementById('selGroup').value;
+  const mv  = document.getElementById('selMonth').value; // YYYY-MM
+  if(!gid||!mv) return;
+  const [yr, mo] = mv.split('-').map(Number);
+  const group = state.groups.find(g=>g.id===gid);
+  if(!group) return;
+  const days = daysInMonth(yr,mo);
+  const today = new Date();
+
+  // Build header
+  let cols = '';
+  for(let d=1;d<=days;d++){
+    const dt = new Date(yr,mo-1,d);
+    const we = isWeekend(dt), hl = isHoliday(dt), isToday = today.getDate()===d&&today.getMonth()+1===mo&&today.getFullYear()===yr;
+    const cls = hl?'day-col holiday':we?'day-col weekend':isToday?'day-col today':'day-col';
+    cols += `<th class="${cls}">${d}<br><span style="font-size:10px">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][dt.getDay()]}</span></th>`;
+  }
+
+  let thead = `<thead><tr>
+    <th class="name-col">Ребёнок</th>
+    ${cols}
+    <th style="background:linear-gradient(135deg,#1B7A34,#27AE60)">✅ Всего</th>
+    <th style="background:linear-gradient(135deg,#C0392B,#E74C3C)">❌ Пропуск</th>
+    <th style="background:linear-gradient(135deg,#7B5EA7,#9B59B6)">% посещ.</th>
+  </tr></thead>`;
+
+  // Build rows
+  let tbody = '<tbody>';
+  group.children.forEach((child,ci)=>{
+    let rowCells='', presentCount=0, absentCount=0, workdays=0;
+    for(let d=1;d<=days;d++){
+      const dt = new Date(yr,mo-1,d);
+      const we = isWeekend(dt), hl = isHoliday(dt);
+      const k = attKey(gid,yr,mo,d,ci);
+      const st = state.attendance[k]||'';
+      if(we){
+        rowCells+=`<td><div class="att-cell weekend-cell">🔴</div></td>`;
+      } else if(hl){
+        rowCells+=`<td><div class="att-cell holiday-cell">🎉</div></td>`;
+      } else {
+        workdays++;
+        if(st==='present') presentCount++;
+        else if(st==='absent'||st==='sick'||st==='vacation') absentCount++;
+        else absentCount++; // unmarked = absent for counting
+        const icon = STATUS_ICONS[st]||'·';
+        const cls = 'att-cell '+(st||'');
+        rowCells+=`<td><div class="${cls}" onclick="toggleAtt('${k}','${gid}','${yr}','${mo}','${d}','${ci}')">${icon}</div></td>`;
+      }
+    }
+    const pct = workdays>0?Math.round(presentCount/workdays*100):0;
+    tbody+=`<tr>
+      <td class="name-cell">👤 ${child} <span onclick="removeChildPrompt('${gid}',${ci})" style="cursor:pointer;color:var(--coral);font-size:10px;opacity:.5" title="Удалить">✕</span></td>
+      ${rowCells}
+      <td class="summary sum-present">${presentCount}</td>
+      <td class="summary sum-absent">${absentCount}</td>
+      <td class="summary sum-percent">${pct}%</td>
+    </tr>`;
+  });
+
+  // Totals row
+  let totCells='';
+  for(let d=1;d<=days;d++){
+    const dt=new Date(yr,mo-1,d);
+    if(isWeekend(dt)||isHoliday(dt)){totCells+='<td>—</td>';continue;}
+    let cnt=0;
+    group.children.forEach((_,ci)=>{ if((state.attendance[attKey(gid,yr,mo,d,ci)]||'')==='present') cnt++; });
+    totCells+=`<td style="font-weight:800;font-size:12px;color:#333">${cnt}</td>`;
+  }
+  tbody+=`<tr style="background:#F7F3FF">
+    <td class="name-cell" style="font-weight:800;color:#667eea">📊 Итого в день</td>
+    ${totCells}
+    <td colspan="3"></td>
+  </tr>`;
+
+  tbody+='</tbody>';
+  document.getElementById('attWrap').innerHTML=`<table class="att-table">${thead}${tbody}</table>`;
+}
+
+function toggleAtt(k,gid,yr,mo,d,ci){
+  const cur = state.attendance[k]||'';
+  const i = STATUSES.indexOf(cur);
+  const next = STATUSES[(i+1)%STATUSES.length];
+  if(next==='') delete state.attendance[k];
+  else state.attendance[k]=next;
+  saveState();
+  renderAttTable();
+}
+
+function removeChildPrompt(gid,ci){
+  const g=state.groups.find(x=>x.id===gid);
+  if(!g)return;
+  if(confirm(`Удалить ${g.children[ci]} из группы?`)){
+    g.children.splice(ci,1);
+    saveState();
+    renderAttTable();
+    renderGroups();
+  }
+}
+
+/* ─── EXPORT CSV ────────────────────────────────────────────── */
+function exportCSV(){
+  const gid=document.getElementById('selGroup').value;
+  const mv=document.getElementById('selMonth').value;
+  if(!gid||!mv)return;
+  const [yr,mo]=mv.split('-').map(Number);
+  const group=state.groups.find(g=>g.id===gid);
+  const days=daysInMonth(yr,mo);
+  let csv='Ребёнок';
+  for(let d=1;d<=days;d++) csv+=`,${d}`;
+  csv+=',Присут.,Пропуск,%\n';
+  group.children.forEach((ch,ci)=>{
+    let row=`"${ch}"`,p=0,a=0;
+    for(let d=1;d<=days;d++){
+      const dt=new Date(yr,mo-1,d);
+      if(isWeekend(dt)||isHoliday(dt)){row+=',—';continue;}
+      const st=state.attendance[attKey(gid,yr,mo,d,ci)]||'';
+      if(st==='present')p++; else a++;
+      row+=','+(st==='present'?'+':st==='absent'?'-':st==='sick'?'Б':st==='vacation'?'О':'?');
+    }
+    const wd=Array.from({length:days},(_,i)=>i+1).filter(d=>!isWeekend(new Date(yr,mo-1,d))&&!isHoliday(new Date(yr,mo-1,d))).length;
+    row+=`,${p},${a},${wd>0?Math.round(p/wd*100):0}%\n`;
+    csv+=row;
+  });
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`attendance_${mv}_${group.name.replace(/[^\w]/g,'_')}.csv`;
+  a.click();
+}
+
+/* ─── SCHEDULE ──────────────────────────────────────────────── */
+const DAY_COLORS=['#667eea','#5DC778','#FFB830','#FF6B6B','#52C7A8'];
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница'];
+
+function renderSchedule(){
+  const grid=document.getElementById('schedGrid');
+  grid.innerHTML=DAYS.map((day,di)=>{
+    const items=state.schedule.filter(x=>x.day===day).sort((a,b)=>a.time.localeCompare(b.time));
+    const rows=items.length?items.map((it,idx)=>{
+      const g=state.groups.find(x=>x.id===it.group);
+      return `<div class="schedule-item">
+        <span class="schedule-time">${it.time}</span>
+        <div>
+          <div class="schedule-subj">${it.subject}</div>
+          <div class="schedule-group">${g?g.name:''}</div>
+        </div>
+        <span onclick="removeScheduleItem(${state.schedule.indexOf(it)})" style="margin-left:auto;cursor:pointer;color:var(--coral);font-size:18px;opacity:.6" title="Удалить">×</span>
+      </div>`;
+    }).join(''):`<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Занятий нет</div>`;
+    return `<div class="schedule-day">
+      <div class="schedule-day-header" style="background:${DAY_COLORS[di]}">${day}</div>
+      <div class="schedule-day-body">${rows}</div>
+    </div>`;
+  }).join('');
+}
+function addScheduleItem(){
+  const day=document.getElementById('addDay').value;
+  const time=document.getElementById('addTime').value;
+  const subject=document.getElementById('addSubject').value.trim();
+  const group=document.getElementById('addSchedGroup').value;
+  if(!subject){alert('Введите название занятия');return;}
+  state.schedule.push({day,time,subject,group});
+  saveState(); renderSchedule();
+  document.getElementById('addSubject').value='';
+}
+function removeScheduleItem(i){ state.schedule.splice(i,1); saveState(); renderSchedule(); }
+
+/* ─── ROUTINE ───────────────────────────────────────────────── */
+function renderRoutine(){
+  const sorted=[...state.routine].sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById('routineList').innerHTML=sorted.map((it,i)=>`
+    <li class="routine-item">
+      <div class="routine-dot">${it.emoji}</div>
+      <span class="routine-time">${it.time}</span>
+      <span class="routine-text">${it.text}</span>
+      <span onclick="removeRoutineItem('${it.time}','${it.text}')" style="margin-left:auto;cursor:pointer;color:var(--coral);opacity:.5;font-size:18px" title="Удалить">×</span>
+    </li>`).join('');
+}
+function addRoutineItem(){
+  const time=document.getElementById('rtTime').value;
+  const emoji=document.getElementById('rtEmoji').value||'📌';
+  const text=document.getElementById('rtText').value.trim();
+  if(!text){alert('Введите описание');return;}
+  state.routine.push({time,emoji,text});
+  saveState(); renderRoutine();
+  document.getElementById('rtText').value='';
+}
+function removeRoutineItem(time,text){
+  state.routine=state.routine.filter(x=>!(x.time===time&&x.text===text));
+  saveState(); renderRoutine();
+}
+
+/* ─── GROUPS ────────────────────────────────────────────────── */
+function renderGroups(){
+  document.getElementById('groupsRow').innerHTML=state.groups.map(g=>`
+    <div class="group-card">
+      <div class="group-card-title">
+        <span style="color:${g.color}">${g.name}</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:600">${g.children.length} детей</span>
+      </div>
+      <div id="childlist-${g.id}">${g.children.map((c,ci)=>`
+        <span class="child-tag">
+          👤 ${c}
+          <span class="rm" onclick="removeChild('${g.id}',${ci})">×</span>
+        </span>`).join('')}
+      </div>
+      <div class="add-child-form">
+        <input type="text" id="newchild-${g.id}" placeholder="Имя Фамилия" onkeydown="if(event.key==='Enter')addChild('${g.id}')">
+        <button class="btn btn-success btn-sm" onclick="addChild('${g.id}')">+</button>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="renameGroup('${g.id}')">✏️ Переим.</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteGroup('${g.id}')">🗑 Удалить</button>
+      </div>
+    </div>`).join('');
+}
+function addChild(gid){
+  const inp=document.getElementById('newchild-'+gid);
+  const name=inp.value.trim();
+  if(!name)return;
+  state.groups.find(g=>g.id===gid).children.push(name);
+  inp.value=''; saveState(); renderGroups(); populateGroupSelects();
+}
+function removeChild(gid,ci){
+  const g=state.groups.find(x=>x.id===gid);
+  if(confirm(`Удалить ${g.children[ci]}?`)){
+    g.children.splice(ci,1); saveState(); renderGroups();
+  }
+}
+function addGroupPrompt(){
+  const name=prompt('Название новой группы (например, 🌈 Радуга):');
+  if(!name)return;
+  const id='g'+Date.now();
+  const colors=['#5DC778','#FFB830','#9B8FE8','#FF6B6B','#52C7A8','#4BBDFA'];
+  state.groups.push({id,name,color:colors[state.groups.length%colors.length],children:[]});
+  saveState(); renderGroups(); populateGroupSelects();
+}
+function renameGroup(gid){
+  const g=state.groups.find(x=>x.id===gid);
+  const name=prompt('Новое название:',g.name);
+  if(name){g.name=name;saveState();renderGroups();populateGroupSelects();}
+}
+function deleteGroup(gid){
+  if(confirm('Удалить группу со всеми детьми?')){
+    state.groups=state.groups.filter(g=>g.id!==gid);
+    saveState();renderGroups();populateGroupSelects();
+  }
+}
+
+/* ─── DIRECTOR PIN ──────────────────────────────────────────── */
+let pinBuf='';
+function openDirector(){ pinBuf=''; updatePinDots(); document.getElementById('pinOverlay').style.display='flex'; document.getElementById('pinError').textContent=''; }
+function closePinOverlay(){ document.getElementById('pinOverlay').style.display='none'; }
+function updatePinDots(){ for(let i=0;i<4;i++){ const d=document.getElementById('pd'+i); d.classList.toggle('filled',i<pinBuf.length); } }
+function pinKey(k){ if(pinBuf.length<4){pinBuf+=k;updatePinDots();if(pinBuf.length===4)setTimeout(pinConfirm,200);} }
+function pinDel(){ if(pinBuf.length>0){pinBuf=pinBuf.slice(0,-1);updatePinDots();} }
+function pinConfirm(){
+  if(pinBuf===state.pin){
+    closePinOverlay();
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelector('.director-btn').classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-director').classList.add('active');
+    initDirectorMonths();
+    renderDirector();
+  } else {
+    document.getElementById('pinError').textContent='❌ Неверный PIN';
+    pinBuf=''; updatePinDots();
+    setTimeout(()=>document.getElementById('pinError').textContent='',2000);
+  }
+}
+function savePin(){
+  const v=document.getElementById('newPin').value;
+  if(!/^\d{4}$/.test(v)){document.getElementById('pinSaveMsg').textContent='❌ Введите ровно 4 цифры';return;}
+  state.pin=v; saveState();
+  document.getElementById('pinSaveMsg').textContent='✅ PIN сохранён';
+  document.getElementById('newPin').value='';
+  setTimeout(()=>document.getElementById('pinSaveMsg').textContent='',2000);
+}
+function initDirectorMonths(){
+  const now=new Date();
+  const v=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('payMonth').value=v;
+  document.getElementById('repMonth').value=v;
+  const pg=document.getElementById('payGroup');
+  if(state.groups.length) pg.innerHTML=state.groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
+}
+
+/* ─── DIRECTOR TABS ─────────────────────────────────────────── */
+function dirTab(name,el){
+  document.querySelectorAll('[id^="dirTab-"]').forEach(d=>d.style.display='none');
+  document.getElementById('dirTab-'+name).style.display='block';
+  document.querySelectorAll('#page-director .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(name==='payment') renderPayTable();
+  if(name==='report')  renderReport();
+}
+
+/* ─── DIRECTOR PAGE ─────────────────────────────────────────── */
+function renderDirector(){
+  // Stats cards
+  const totalChildren = state.groups.reduce((s,g)=>s+g.children.length,0);
+  const now=new Date();
+  const yr=now.getFullYear(), mo=now.getMonth()+1;
+  const days=daysInMonth(yr,mo);
+  let todayPresent=0;
+  if(!isWeekend(now)&&!isHoliday(now)){
+    state.groups.forEach(g=>{
+      g.children.forEach((_,ci)=>{
+        if((state.attendance[attKey(g.id,yr,mo,now.getDate(),ci)]||'')==='present') todayPresent++;
+      });
+    });
+  }
+  const statColors=['linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#5DC778,#27AE60)','linear-gradient(135deg,#FFB830,#F39C12)','linear-gradient(135deg,#FF6B6B,#C0392B)'];
+  document.getElementById('dirStats').innerHTML=[
+    {val:state.groups.length,label:'Групп',icon:'👥'},
+    {val:totalChildren,label:'Детей всего',icon:'👶'},
+    {val:todayPresent,label:'Сегодня присутствует',icon:'✅'},
+    {val:state.schedule.length,label:'Доп. занятий в неделю',icon:'📚'}
+  ].map((s,i)=>`<div class="stat-card" style="background:${statColors[i]}">
+    <div style="font-size:28px;margin-bottom:4px">${s.icon}</div>
+    <div class="stat-val">${s.val}</div>
+    <div class="stat-label">${s.label}</div>
+  </div>`).join('');
+
+  renderPayTable();
+}
+
+/* ─── PAYMENT TABLE ─────────────────────────────────────────── */
+function renderPayTable(){
+  const gid=document.getElementById('payGroup').value;
+  const mv=document.getElementById('payMonth').value;
+  const price=parseFloat(document.getElementById('dayPrice').value)||600;
+  if(!gid||!mv)return;
+  const [yr,mo]=mv.split('-').map(Number);
+  const group=state.groups.find(g=>g.id===gid);
+  if(!group){document.getElementById('payTableBody').innerHTML='<tr><td colspan="5" class="empty-state"><span class="big">🤷</span>Группа не найдена</td></tr>';return;}
+  const days=daysInMonth(yr,mo);
+  const workdays=Array.from({length:days},(_,i)=>i+1).filter(d=>!isWeekend(new Date(yr,mo-1,d))&&!isHoliday(new Date(yr,mo-1,d)));
+
+  let rows='', totalSum=0, totalP=0;
+  group.children.forEach((ch,ci)=>{
+    let p=0;
+    workdays.forEach(d=>{
+      if((state.attendance[attKey(gid,yr,mo,d,ci)]||'')==='present') p++;
+    });
+    const a=workdays.length-p;
+    const pct=workdays.length?Math.round(p/workdays.length*100):0;
+    const sum=p*price;
+    totalSum+=sum; totalP+=p;
+    rows+=`<tr>
+      <td style="font-weight:700">👤 ${ch}</td>
+      <td style="font-weight:800;color:#1B7A34">${p}</td>
+      <td style="font-weight:800;color:#C0392B">${a}</td>
+      <td><span style="font-weight:800;color:${pct>=75?'#1B7A34':pct>=50?'#856404':'#C0392B'}">${pct}%</span></td>
+      <td style="font-weight:900;font-size:15px">${sum.toLocaleString('ru-RU')} ₽</td>
+    </tr>`;
+  });
+  document.getElementById('payTableBody').innerHTML=rows;
+  document.getElementById('payTableFoot').innerHTML=`<tr style="background:#F0EEFF">
+    <td style="font-weight:900">ИТОГО по группе</td>
+    <td style="font-weight:900;color:#1B7A34">${totalP}</td>
+    <td></td>
+    <td></td>
+    <td style="font-weight:900;font-size:16px;color:#667eea">${totalSum.toLocaleString('ru-RU')} ₽</td>
+  </tr>
+  <tr style="background:#F7F3FF">
+    <td colspan="5" style="font-size:12px;color:var(--muted);padding:8px 12px">
+      Рабочих дней в месяце: <b>${workdays.length}</b> | Стоимость дня: <b>${price.toLocaleString('ru-RU')} ₽</b>
+    </td>
+  </tr>`;
+}
+
+/* ─── REPORT ────────────────────────────────────────────────── */
+function renderReport(){
+  const mv=document.getElementById('repMonth').value;
+  if(!mv)return;
+  const [yr,mo]=mv.split('-').map(Number);
+  const days=daysInMonth(yr,mo);
+  const workdays=Array.from({length:days},(_,i)=>i+1).filter(d=>!isWeekend(new Date(yr,mo-1,d))&&!isHoliday(new Date(yr,mo-1,d)));
+  let html='';
+  state.groups.forEach(g=>{
+    let rows='',gP=0,gA=0;
+    g.children.forEach((ch,ci)=>{
+      let p=0;
+      workdays.forEach(d=>{ if((state.attendance[attKey(g.id,yr,mo,d,ci)]||'')==='present') p++; });
+      const a=workdays.length-p;
+      const pct=workdays.length?Math.round(p/workdays.length*100):0;
+      gP+=p; gA+=a;
+      rows+=`<tr><td style="font-weight:700;padding:8px 12px">👤 ${ch}</td>
+        <td style="padding:8px 12px;font-weight:800;color:#1B7A34">${p}</td>
+        <td style="padding:8px 12px;font-weight:800;color:#C0392B">${a}</td>
+        <td style="padding:8px 12px;font-weight:800;color:${pct>=75?'#1B7A34':pct>=50?'#856404':'#C0392B'}">${pct}%</td></tr>`;
+    });
+    const avg=g.children.length?Math.round(gP/(g.children.length*workdays.length||1)*100):0;
+    html+=`<div style="margin-bottom:20px">
+      <div style="font-weight:800;font-size:15px;padding:10px 12px;background:${g.color};color:#fff;border-radius:10px 10px 0 0">${g.name} — средняя посещаемость: ${avg}%</div>
+      <table style="width:100%;border-collapse:collapse;border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;overflow:hidden">
+        <thead><tr style="background:var(--bg)">
+          <th style="padding:8px 12px;text-align:left;font-weight:800;color:var(--muted)">Ребёнок</th>
+          <th style="padding:8px 12px;font-weight:800;color:var(--muted)">Дней</th>
+          <th style="padding:8px 12px;font-weight:800;color:var(--muted)">Пропусков</th>
+          <th style="padding:8px 12px;font-weight:800;color:var(--muted)">%</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  });
+  document.getElementById('reportContent').innerHTML=html||'<div class="empty-state"><span class="big">📭</span>Нет данных</div>';
+}
+
+/* ─── SETTINGS ──────────────────────────────────────────────── */
+function saveSettings(){
+  const dp=document.getElementById('defaultPrice').value;
+  const eh=document.getElementById('extraHolidays').value;
+  if(dp) state.dayPrice=parseFloat(dp);
+  state.extraHolidays=eh;
+  saveState();
+  document.getElementById('dayPrice').value=state.dayPrice;
+  document.getElementById('settingsMsg').textContent='✅ Настройки сохранены';
+  setTimeout(()=>document.getElementById('settingsMsg').textContent='',2000);
+}
+
+/* ─── INIT ──────────────────────────────────────────────────── */
+loadState();
+initMonthPicker();
+populateGroupSelects();
+renderAttTable();
+renderSchedule();
+renderRoutine();
+renderGroups();
+</script>
+</body>
+</html>
